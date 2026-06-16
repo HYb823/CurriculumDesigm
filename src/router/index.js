@@ -17,16 +17,17 @@ const router = createRouter({
       path: "/home",
       name: "home",
       component: () => import("@/views/Home.vue"),
+      redirect: "/homePage",
       children: [
+        {
+          path: "/homePage",
+          name: "首页",
+          component: () => import("@/views/HomePage/homePage.vue"),
+        },
         {
           path: "/user/list",
           name: "用户列表",
           component: () => import("@/views/userManage/userList.vue"),
-        },
-        {
-          path: "/user/add",
-          name: "用户添加",
-          component: () => import("@/views/userManage/userAdd.vue"),
         },
         {
           path: "/customer/bed",

@@ -3,6 +3,9 @@
   padding: 0;
   border-sizing: border-box;
 }
+.el-table .el-table__cell {
+  line-height: 100px; /* 设置你想要的行高 */
+}
 .html {
   font-size: 16px;
 }

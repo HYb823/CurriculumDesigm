@@ -7,7 +7,11 @@
       <div class="div4">
         <Nav />
       </div>
-      <router-view></router-view>
+      <div class="div5">
+        <div class="div6">
+          <router-view></router-view>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -37,6 +41,19 @@ import router from "@/router/index.js";
 .div4 {
   height: 12%;
   width: 100%;
+}
+
+.div5 {
+  box-sizing: border-box;
+  weight: 100%;
+  height: 88%;
+  padding: 20px;
+}
+
+.div6 {
+  background-color: rgb(255, 255, 255);
+  width: 100%;
+  height: 100%;
 }
 </style>
 <!-- .div1 {

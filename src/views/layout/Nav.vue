@@ -56,12 +56,16 @@ let edittableTabs = ref([
 ]);
 
 const addTab = (path) => {
+  console.log(route.name);
+  if (path === "/homePage") {
+    path = "/home";
+  }
   edittableTabsValue.value = path;
   if (edittableTabs.value.find((tab) => tab.name === path)) {
     return;
   } else {
     edittableTabs.value.push({
-      title: path.split("/").slice(-1)[0],
+      title: route.name,
       name: path,
     });
   }

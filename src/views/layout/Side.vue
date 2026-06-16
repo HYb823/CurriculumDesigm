@@ -5,10 +5,10 @@
     text-color="#fff"
     class="full"
     active-text-color="rgb(43, 190, 243)"
-    default-active="/home"
+    :default-active="activePath"
   >
-    <el-menu-item> 东软颐养中心 </el-menu-item>
-    <el-menu-item index="/home"
+    <el-menu-item index=""> 东软颐养中心 </el-menu-item>
+    <el-menu-item index="/homePage"
       ><template #title
         ><el-icon><HomeFilled /></el-icon>首页</template
       ></el-menu-item
@@ -31,16 +31,20 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
+import { useRouter } from "vue-router";
+let router = useRouter();
+
+let activePath = ref("/homePage");
+watch(router.currentRoute, (val) => {
+  activePath.value = val.path;
+});
 
 const tableData1 = ref([
   {
     name: "用户管理",
     path: "/user",
-    children: [
-      { name: "用户列表", path: "/user/list" },
-      { name: "用户添加", path: "/user/add" },
-    ],
+    children: [{ name: "用户列表", path: "/user/list" }],
   },
   {
     name: "客户管理",
