@@ -1,12 +1,14 @@
 <template>
   <div class="container">
-    <div class="container_header">1111</div>
-    <div class="container_body">222</div>
+    <!-- <div class="container_header">1111</div>
+    <div class="container_body">222</div> -->
+    <test />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from "vue";
+import test from "@/views/test.vue";
 </script>
 
 <style scoped>
