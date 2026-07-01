@@ -6,17 +6,10 @@
           <el-avatar :src="userImg" :size="60"></el-avatar>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="PersonalCenter"
-                >个人中心</el-dropdown-item
-              >
-              <el-dropdown-item @click="PersonalSetting">设置</el-dropdown-item>
               <el-dropdown-item @click="logout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <span style="position: relative; left: 50px; font-size: 25px"
-          >欢迎您,{{ userName }}</span
-        >
       </div>
     </div>
     <div class="foot">
@@ -42,6 +35,9 @@
 import { ref, watch } from "vue";
 import avatar from "@/static/avatar.jpg";
 import { useRouter, useRoute } from "vue-router";
+import useUserStore from "@/stores/userStore";
+const userStore = useUserStore();
+
 const router = useRouter();
 const route = useRoute();
 
@@ -56,7 +52,6 @@ let edittableTabs = ref([
 ]);
 
 const addTab = (path) => {
-  console.log(route.name);
   if (path === "/homePage") {
     path = "/home";
   }
@@ -102,16 +97,9 @@ function handleTabsRemove(targetName) {
   console.log(edittableTabsValue.value, edittableTabs.value);
 }
 
-const PersonalCenter = () => {
-  console.log("个人中心");
-};
-
-const PersonalSetting = () => {
-  console.log("设置");
-};
-
 const logout = () => {
-  console.log("退出登录");
+  userStore.removeToken();
+  router.push("/login");
 };
 </script>
 

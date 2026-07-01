@@ -52,20 +52,17 @@ const tableData1 = ref([
     children: [
       { name: "床位管理", path: "/customer/bed" },
       { name: "膳食管理", path: "/customer/diet" },
-      { name: "膳食日历", path: "/customer/dietCalendar" },
       { name: "入住登记", path: "/customer/checkIn" },
       { name: "退住登记", path: "/customer/checkOut" },
       { name: "外出登记", path: "/customer/outRecord" },
       { name: "设置服务对象", path: "/customer/serviceUser" },
       { name: "服务关注", path: "/customer/serviceFollow" },
-      { name: "用户管理", path: "/customer/user" },
     ],
   },
   {
     name: "护理模块",
     path: "/nurse",
     children: [
-      { name: "护理级别", path: "/nurse/level" },
       { name: "护理内容", path: "/nurse/content" },
       { name: "护理记录", path: "/nurse/record" },
     ],

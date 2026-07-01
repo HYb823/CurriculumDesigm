@@ -1,16 +1,47 @@
 <template>
   <div class="login-container">
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+      <div class="circle circle-1"></div>
+      <div class="circle circle-2"></div>
+      <div class="circle circle-3"></div>
+      <div class="circle circle-4"></div>
+    </div>
+
     <div class="login-box">
-      <!-- 左侧标题区域 -->
-      <div class="left-title">
-        <h1>东软颐养中心</h1>
-        <h2>养老管理系统</h2>
-        <p>专注于智慧养老服务管理</p>
+      <!-- 左侧品牌区域 - 更大更突出 -->
+      <div class="left-brand">
+        <div class="brand-content">
+          <div class="brand-icon">🏥</div>
+          <h1 class="brand-title">东软颐养中心</h1>
+          <p class="brand-subtitle">以爱为名 · 用心陪伴</p>
+          <div class="brand-divider"></div>
+          <p class="brand-desc">
+            专注智慧养老护理服务<br />让每一位长者感受家的温暖
+          </p>
+          <div class="brand-stats">
+            <div class="stat-item">
+              <span class="stat-number">128</span>
+              <span class="stat-label">在住长者</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">98%</span>
+              <span class="stat-label">满意度</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">10+</span>
+              <span class="stat-label">服务项目</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 右侧登录表单 -->
       <div class="right-form">
-        <h3>{{ isLogin ? "账户登录" : "用户注册" }}</h3>
+        <div class="form-header">
+          <h3>{{ isLogin ? "欢迎回来" : "加入我们" }}</h3>
+          <p>{{ isLogin ? "登录您的账户继续使用" : "注册成为颐养中心会员" }}</p>
+        </div>
 
         <el-form
           ref="loginFormRef"
@@ -19,70 +50,55 @@
           :validate-on-rule-change="false"
           class="login-form"
         >
-          <!-- 手机号 -->
           <el-form-item prop="phone">
             <el-input
               v-model="loginForm.phone"
-              placeholder="请输入手机号"
+              :placeholder="isLogin ? '请输入手机号' : '请输入手机号'"
               prefix-icon="User"
               clearable
+              size="large"
+              class="custom-input"
             />
           </el-form-item>
 
-          <!-- 密码 -->
           <el-form-item prop="password">
             <el-input
               v-model="loginForm.password"
-              placeholder="请输入密码"
+              :placeholder="isLogin ? '请输入密码' : '请设置密码'"
               prefix-icon="Lock"
               show-password
+              size="large"
+              class="custom-input"
             />
           </el-form-item>
 
-          <!-- 确认密码 注册时显示 -->
           <el-form-item prop="confirmPwd" v-if="!isLogin">
             <el-input
               v-model="loginForm.confirmPwd"
               placeholder="请确认密码"
               prefix-icon="Lock"
               show-password
+              size="large"
+              class="custom-input"
             />
           </el-form-item>
 
-          <el-form-item prop="realName" v-if="!isLogin">
-            <el-input
-              v-model="loginForm.realName"
-              placeholder="请输入真实姓名"
-            />
-          </el-form-item>
-          <el-form-item prop="age" v-if="!isLogin">
-            <el-input v-model="loginForm.age" placeholder="请输入年龄" />
-          </el-form-item>
-          <el-form-item prop="gender" v-if="!isLogin">
-            <el-select v-model="loginForm.gender" placeholder="请选择性别">
-              <el-option label="男" value="0"></el-option>
-              <el-option label="女" value="1"></el-option>
-            </el-select>
-          </el-form-item>
-
-          <!-- 登录/注册 按钮 -->
           <el-form-item>
-            <el-button type="primary" class="login-btn" @click="handleSubmit">
+            <el-button
+              type="primary"
+              class="login-btn"
+              @click="handleSubmit"
+              :loading="loading"
+            >
               {{ isLogin ? "登 录" : "注 册" }}
             </el-button>
           </el-form-item>
 
-          <!-- 切换文字 -->
-          <div
-            style="
-              text-align: center;
-              margin-top: 15px;
-              color: #00796b;
-              cursor: pointer;
-            "
-            @click="toggleForm"
-          >
-            {{ isLogin ? "没有账号？去注册" : "已有账号？去登录" }}
+          <div class="form-footer">
+            <span class="toggle-text" @click="toggleForm">
+              {{ isLogin ? "还没有账号？" : "已有账号？" }}
+              <strong>{{ isLogin ? "立即注册" : "去登录" }}</strong>
+            </span>
           </div>
         </el-form>
       </div>
@@ -95,24 +111,19 @@ import { ref, reactive } from "vue";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
 import { Login, Register } from "@/api/user";
-import router from "@/router/index";
 import userStore from "@/stores/userStore";
+
+const router = useRouter();
 const store = userStore();
 
-// 控制登录/注册切换
 const isLogin = ref(true);
-
-// 表单引用
+const loading = ref(false);
 const loginFormRef = ref(null);
 
-// 登录/注册 共用表单
 const loginForm = reactive({
   phone: "",
   password: "",
   confirmPwd: "",
-  realName: "",
-  age: null,
-  gender: null,
 });
 
 // 登录校验规则
@@ -138,7 +149,7 @@ const registerRules = {
     },
   ],
   password: [
-    { required: true, message: "请输入密码", trigger: "blur" },
+    { required: true, message: "请设置密码", trigger: "blur" },
     { min: 6, message: "密码长度至少为6位", trigger: "blur" },
   ],
   confirmPwd: [
@@ -154,78 +165,71 @@ const registerRules = {
       trigger: "blur",
     },
   ],
-  realName: [
-    { required: true, message: "请输入真实姓名", trigger: "blur" },
-    {
-      pattern: /^[\u4e00-\u9fa5]+$/,
-      message: "真实姓名只能包含中文字符",
-      trigger: "blur",
-    },
-  ],
-  age: [
-    { required: true, message: "请输入年龄", trigger: "blur" },
-    { pattern: /^[0-9]+$/, message: "年龄只能包含数字", trigger: "blur" },
-  ],
-  gender: [
-    { required: true, message: "请输入性别", trigger: "blur" },
-    {
-      pattern: /^[01]$/,
-      message: "性别只能输入“男”或“女”",
-      trigger: "blur",
-    },
-  ],
 };
 
-// 切换登录/注册
 const toggleForm = () => {
   isLogin.value = !isLogin.value;
   loginForm.phone = "";
   loginForm.password = "";
   loginForm.confirmPwd = "";
-  loginForm.real_name = "";
-  loginForm.age = "";
-  loginForm.gender = "";
 };
 
-// 统一提交：登录 / 注册
 const handleSubmit = async () => {
-  console.log("handleSubmit");
-  console.log("loginForm: ", loginForm);
   const valid = await loginFormRef.value?.validate();
   if (!valid) return;
-  router.push({ path: "/home" });
-  // if (isLogin.value) {
-  //   // 登录逻辑（完全保留你原来的写法）
-  //   await Login(loginForm)
-  //     .then((res) => {
-  //       if (res.status === 200) {
-  //         ElMessage.success("登录成功");
-  //         // userStore.setToken(res.data.token);
-  //         router.push({ path: "/home" });
-  //       } else {
-  //         ElMessage.error(res.message);
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       console.error(err);
-  //       ElMessage.error("登录失败，请检查手机号和密码");
-  //     });
-  // } else {
-  //   // 注册逻辑（和你登录风格保持一致）
-  //   await Register(loginForm)
-  //     .then((res) => {
-  //       if (res.status === 200) {
-  //         ElMessage.success("注册成功，请登录");
-  //         isLogin.value = true;
-  //       } else {
-  //         ElMessage.error(res.message);
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       console.log(res);
-  //       ElMessage.error("注册失败");
-  //     });
-  // }
+
+  loading.value = true;
+
+  if (isLogin.value) {
+    await Login(loginForm)
+      .then((res) => {
+        if (res.code === 200) {
+          store.setToken(res.data);
+          ElMessage.success({
+            message: "登录成功，欢迎回来！",
+            duration: 1500,
+          });
+          setTimeout(() => {
+            router.push({ path: "/home" });
+          }, 500);
+        } else {
+          ElMessage.error(res.message || "登录失败");
+        }
+      })
+      .catch(() => {
+        ElMessage.error("登录失败，请检查手机号和密码");
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  } else {
+    const registerData = {
+      phone: loginForm.phone,
+      password: loginForm.password,
+    };
+    await Register(registerData)
+      .then((res) => {
+        if (res.code === 200) {
+          ElMessage.success({
+            message: "🎉 注册成功，请登录",
+            duration: 1500,
+          });
+          setTimeout(() => {
+            isLogin.value = true;
+            loginForm.password = "";
+            loginForm.confirmPwd = "";
+          }, 500);
+        } else {
+          ElMessage.error(res.message || "注册失败");
+        }
+      })
+      .catch(() => {
+        ElMessage.error("注册失败，请稍后重试");
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  }
 };
 </script>
 
@@ -233,75 +237,429 @@ const handleSubmit = async () => {
 .login-container {
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(to right, #00796b, #26a69a);
+  background: #f8f6f1;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.login-box {
-  width: 750px;
-  height: 460px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  display: flex;
+  position: relative;
   overflow: hidden;
 }
 
-/* 左侧 */
-.left-title {
-  flex: 1;
-  background: #f5f7fa;
+/* ===== 背景装饰 ===== */
+.bg-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.circle-1 {
+  width: 500px;
+  height: 500px;
+  top: -150px;
+  right: -100px;
+  background: radial-gradient(
+    circle,
+    rgba(200, 170, 140, 0.15) 0%,
+    transparent 70%
+  );
+}
+
+.circle-2 {
+  width: 350px;
+  height: 350px;
+  bottom: -100px;
+  left: -80px;
+  background: radial-gradient(
+    circle,
+    rgba(200, 170, 140, 0.1) 0%,
+    transparent 70%
+  );
+}
+
+.circle-3 {
+  width: 150px;
+  height: 150px;
+  top: 20%;
+  right: 15%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 170, 140, 0.08) 0%,
+    transparent 70%
+  );
+}
+
+.circle-4 {
+  width: 100px;
+  height: 100px;
+  bottom: 25%;
+  left: 20%;
+  background: radial-gradient(
+    circle,
+    rgba(200, 170, 140, 0.06) 0%,
+    transparent 70%
+  );
+}
+
+/* ===== 登录框 ===== */
+.login-box {
+  width: 920px;
+  height: 560px;
+  background: #ffffff;
+  border-radius: 32px;
+  box-shadow: 0 25px 80px rgba(160, 130, 100, 0.12);
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== 左侧品牌 ===== */
+.left-brand {
+  flex: 1.2;
+  background: linear-gradient(160deg, #4a6b7a 0%, #2c4a5a 50%, #1a3340 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #333;
+  padding: 48px 36px 40px;
+  position: relative;
+  overflow: hidden;
 }
 
-.left-title h1 {
-  font-size: 28px;
-  margin: 0;
-  color: #00796b;
+.left-brand::before {
+  content: "";
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 70%
+  );
 }
 
-.left-title h2 {
-  font-size: 20px;
-  margin: 10px 0;
-  font-weight: normal;
+.left-brand::after {
+  content: "";
+  position: absolute;
+  bottom: -150px;
+  left: -150px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.03) 0%,
+    transparent 70%
+  );
 }
 
-.left-title p {
+.brand-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: #ffffff;
+}
+
+.brand-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  display: inline-block;
+}
+
+.brand-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  letter-spacing: 3px;
+  color: #ffffff;
+}
+
+.brand-subtitle {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 24px 0;
+  letter-spacing: 6px;
+  font-weight: 300;
+}
+
+.brand-divider {
+  width: 50px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 auto 20px;
+}
+
+.brand-desc {
   font-size: 14px;
-  color: #666;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.8;
+  margin: 0 0 32px 0;
+  font-weight: 300;
 }
 
-/* 右侧表单 */
+.brand-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+
+/* ===== 右侧表单 ===== */
 .right-form {
   flex: 1;
-  padding: 50px 40px;
+  padding: 48px 44px 40px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: #ffffff;
 }
 
-.right-form h3 {
-  font-size: 22px;
+.form-header {
   margin-bottom: 30px;
-  color: #333;
-  text-align: center;
+}
+
+.form-header h3 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2c3e50;
+  margin: 0 0 6px 0;
+}
+
+.form-header p {
+  font-size: 14px;
+  color: #a8b5c0;
+  margin: 0;
+  font-weight: 400;
 }
 
 .login-form {
   width: 100%;
 }
 
+/* ===== 自定义输入框 ===== */
+.custom-input :deep(.el-input__wrapper) {
+  border-radius: 14px;
+  background: #f7f8fa;
+  box-shadow: none !important;
+  border: 2px solid transparent;
+  transition: all 0.3s;
+  height: 48px;
+}
+
+.custom-input :deep(.el-input__wrapper:hover) {
+  background: #f0f2f5;
+}
+
+.custom-input :deep(.el-input__wrapper.is-focus) {
+  border-color: #4a6b7a;
+  background: #ffffff;
+  box-shadow: 0 0 0 5px rgba(74, 107, 122, 0.08) !important;
+}
+
+.custom-input :deep(.el-input__prefix) {
+  color: #a8b5c0;
+  font-size: 16px;
+}
+
+.custom-input :deep(.el-input__inner) {
+  color: #2c3e50;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.custom-input :deep(.el-input__inner::placeholder) {
+  color: #c5cfd8;
+  font-weight: 400;
+}
+
+/* ===== 登录按钮 ===== */
 .login-btn {
   width: 100%;
-  height: 44px;
+  height: 50px;
   font-size: 16px;
-  background-color: #00796b;
-  border-color: #00796b;
+  font-weight: 600;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4a6b7a 0%, #2c4a5a 100%);
+  border: none;
+  color: #ffffff;
+  letter-spacing: 6px;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(74, 107, 122, 0.25);
+  margin-top: 4px;
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(74, 107, 122, 0.35);
+}
+
+.login-btn:active {
+  transform: translateY(0);
+}
+
+.login-btn :deep(.el-button__loading) {
+  color: #fff;
+}
+
+/* ===== 表单底部 ===== */
+.form-footer {
+  text-align: center;
+  margin-top: 6px;
+}
+
+.toggle-text {
+  font-size: 14px;
+  color: #a8b5c0;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-block;
+}
+
+.toggle-text:hover {
+  color: #4a6b7a;
+}
+
+.toggle-text strong {
+  color: #4a6b7a;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.toggle-text strong:hover {
+  color: #2c4a5a;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 960px) {
+  .login-box {
+    width: 92%;
+    height: auto;
+    min-height: 520px;
+    flex-direction: column;
+    border-radius: 24px;
+    margin: 20px;
+  }
+
+  .left-brand {
+    padding: 32px 24px 28px;
+    min-height: 200px;
+  }
+
+  .brand-title {
+    font-size: 26px;
+  }
+
+  .brand-stats {
+    gap: 28px;
+  }
+
+  .stat-number {
+    font-size: 22px;
+  }
+
+  .right-form {
+    padding: 32px 28px 28px;
+  }
+
+  .form-header h3 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-box {
+    border-radius: 18px;
+    margin: 12px;
+    min-height: 440px;
+  }
+
+  .left-brand {
+    padding: 24px 16px 20px;
+    min-height: 160px;
+  }
+
+  .brand-icon {
+    font-size: 40px;
+  }
+
+  .brand-title {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .brand-subtitle {
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+
+  .brand-desc {
+    font-size: 12px;
+    margin-bottom: 20px;
+  }
+
+  .brand-stats {
+    gap: 16px;
+  }
+
+  .stat-number {
+    font-size: 18px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+  }
+
+  .right-form {
+    padding: 20px 16px 18px;
+  }
+
+  .form-header {
+    margin-bottom: 20px;
+  }
+
+  .form-header h3 {
+    font-size: 18px;
+  }
+
+  .form-header p {
+    font-size: 12px;
+  }
+
+  .custom-input :deep(.el-input__wrapper) {
+    height: 42px;
+  }
+
+  .login-btn {
+    height: 44px;
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
 }
 </style>

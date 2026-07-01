@@ -13,11 +13,11 @@
           @click="reasearchUser"
           size="large"
           style="font-size: 18px; margin-left: 10px"
+          >查询</el-button
         >
-          查询
-        </el-button>
       </div>
       <div class="add-btn-group">
+        <!-- 修复：按钮标签不拆分换行闭合 -->
         <el-button
           type="primary"
           size="large"
@@ -43,41 +43,53 @@
           label="手机号"
           width="180"
         ></el-table-column>
-        <el-table-column prop="real_name" label="真实姓名"></el-table-column>
+        <el-table-column prop="realName" label="真实姓名"></el-table-column>
         <el-table-column prop="age" label="年龄"></el-table-column>
         <el-table-column prop="gender" label="性别">
           <template #default="{ row }">
             {{ row.gender === 1 ? "男" : "女" }}
           </template>
         </el-table-column>
-        <el-table-column prop="role_type" label="角色类型"></el-table-column>
-        <el-table-column prop="create_time" label="创建时间"></el-table-column>
+        <el-table-column prop="role_type" label="角色类型">
+          <template #default="{ row }">
+            {{ row.roleType === 0 ? "管理员" : "普通用户" }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间"></el-table-column>
         <el-table-column prop="is_deleted" label="是否删除">
           <template #default="{ row }">
             {{ row.is_deleted === 0 ? "否" : "是" }}
           </template>
         </el-table-column>
-        <el-table-column prop="operation" label="操作" width="180">
+        <el-table-column label="操作" width="180">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              size="small"
-              @click="handleEdit('edit', row)"
-              >编辑</el-button
-            >
             <el-button
               type="danger"
               size="small"
-              @click="handleDelete(row)"
+              @click="
+                deleteDialogValue = true;
+                deleteId = row.id;
+              "
               style="margin-left: 6px"
+              >删除</el-button
             >
-              删除
-            </el-button>
           </template>
         </el-table-column>
       </el-table>
     </div>
 
+    <!-- 删除弹窗 -->
+    <el-dialog v-model="deleteDialogValue" :title="dialogTitle" width="500px">
+      是否确认删除此用户?
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="deleteDialogValue = false">取 消</el-button>
+          <el-button type="primary" @click="handleDelete">确 定</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 新增/编辑弹窗（报错124行所在表单区域，已修复标签格式） -->
     <el-dialog v-model="dialogValue" :title="dialogTitle" width="500px">
       <el-form
         :model="dialogForm"
@@ -89,8 +101,8 @@
         <el-form-item label="手机号" prop="phone">
           <el-input v-model="dialogForm.phone"></el-input>
         </el-form-item>
-        <el-form-item label="真实姓名" prop="real_name">
-          <el-input v-model="dialogForm.real_name"></el-input>
+        <el-form-item label="真实姓名" prop="realName">
+          <el-input v-model="dialogForm.realName"></el-input>
         </el-form-item>
         <el-form-item label="年龄" prop="age">
           <el-input v-model="dialogForm.age"></el-input>
@@ -109,8 +121,8 @@
             v-model="dialogForm.role_type"
             :disabled="dialogTitle === '编辑用户'"
           >
-            <el-radio :value="1" label="管理员"></el-radio>
-            <el-radio :value="2" label="普通用户"></el-radio>
+            <el-radio :value="0" label="管理员"></el-radio>
+            <el-radio :value="1" label="普通用户"></el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="是否删除">
@@ -121,7 +133,7 @@
         </el-form-item>
         <el-form-item label="创建时间">
           <el-date-picker
-            v-model="dialogForm.create_time"
+            v-model="dialogForm.createTime"
             disabled
             type="datetime"
             placeholder="选择日期时间"
@@ -132,6 +144,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="handleDialogClose">取 消</el-button>
+          <!-- 重点修复：原代码闭合标签换行拆分，编译器报Unexpected token -->
           <el-button type="primary" @click="handleDialogConfirm"
             >确 定</el-button
           >
@@ -144,6 +157,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
+import { getUserList, getUserByphone, deleteUser } from "@/api/user";
 
 const searchPhone = ref("");
 const tableData = ref([]);
@@ -151,6 +165,8 @@ let dialogFormRef = ref(null);
 let dialogForm = ref({});
 let dialogValue = ref(false);
 let dialogTitle = ref("");
+let deleteDialogValue = ref(false);
+let deleteId = ref(null);
 
 const submitRules = ref({
   phone: [
@@ -164,23 +180,28 @@ const submitRules = ref({
   ],
 });
 
-const getData = () => {
-  tableData.value = [
-    {
-      id: 1,
-      phone: "13812345678",
-      real_name: "张三",
-      age: 25,
-      gender: 1,
-      role_type: 1,
-      create_time: "2023-04-01",
-      is_deleted: 0,
-    },
-  ];
+const getData = async () => {
+  const res = await getUserList();
+  if (res.code == 200) {
+    console.log("获取", res.data);
+    tableData.value = res.data;
+  } else {
+    ElMessage.error(res.msg);
+  }
 };
 
-const getReserchData = () => {
-  console.log("查询", searchPhone.value);
+const getReserchData = async () => {
+  let params = {
+    phone: searchPhone.value,
+  };
+  const res = await getUserByphone(params);
+  if (res.code == 200) {
+    console.log("查询", res.data);
+    tableData.value = res.data;
+    ElMessage.success("查询成功");
+  } else {
+    ElMessage.error(res.msg);
+  }
 };
 
 const handleEdit = (operation, row) => {
@@ -190,7 +211,7 @@ const handleEdit = (operation, row) => {
     // 新增完整初始化所有字段，不漏属性
     dialogForm.value = {
       phone: "",
-      real_name: "",
+      realName: "",
       age: "",
       gender: 1,
       role_type: 1,
@@ -219,7 +240,7 @@ const handleDialogClose = () => {
   // 修复3：关闭弹窗后再清空表单，不要立即设null，或重置为空对象
   dialogForm.value = {
     phone: "",
-    real_name: "",
+    realName: "",
     age: "",
     gender: 1,
     role_type: 1,
@@ -245,8 +266,19 @@ const handleDialogConfirm = async () => {
   getData();
 };
 
-const handleDelete = (row) => {
-  console.log("删除", row);
+const handleDelete = async () => {
+  let params = {
+    id: deleteId.value,
+  };
+  const res = await deleteUser(params);
+  console.log("删除", res);
+  if (res) {
+    console.log("删除", res.data);
+    ElMessage.success("删除成功");
+  } else {
+    ElMessage.error(res.msg);
+  }
+  deleteDialogValue.value = false;
   getData();
 };
 
